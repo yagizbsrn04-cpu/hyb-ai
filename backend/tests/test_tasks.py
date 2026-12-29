@@ -56,6 +56,7 @@ async def test_many_specialists_with_real_tools(ready, media):
     assert set(by) == {"document", "data", "vision", "video", "audio"} and t["steps"][-1]["key"] == "combine"
     assert "ninety days" in by["document"]["output"]["report"]
     assert "red, blue" in by["vision"]["output"]["report"] or "blue, red" in by["vision"]["output"]["report"]
+    assert by["audio"]["sources"] == 1  # only its own evidence, although others ran at the same time
     assert t["artifacts"][0]["name"] == "Sales by region.png"
     png = await ready.get(f"/files/{t['artifacts'][0]['id']}/content")
     assert png.content.startswith(b"\x89PNG") and len(png.content) > 5000

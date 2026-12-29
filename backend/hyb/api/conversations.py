@@ -163,7 +163,8 @@ async def _reply(db: Any, c: Conversation, user: User, seq: int, model_id: uuid.
     history = list((await db.scalars(select(Message).where(Message.conversation_id == c.id, Message.seq < seq).order_by(Message.seq))).all())
     history = [m for m in history if m.content]
     await db.refresh(c)
-    db.expunge_all()
+    # An answer can take minutes. Its database connection goes back to the pool now.
+    await db.close()
     return StreamingResponse(_stream(user, c, reply.id, history, model_id), media_type="text/event-stream", headers=SSE_HEADERS)
 
 

@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     job_lease_seconds: int = 60
     job_max_attempts: int = 3
 
-    rate_limit_per_minute: int = 240
+    rate_limit_per_minute: int = 600
     auth_rate_limit_per_minute: int = 10
 
     max_upload_mb: int = 200

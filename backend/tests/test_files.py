@@ -154,3 +154,12 @@ def test_sniff_rejects_encrypted_zip(tmp_path):
     (tmp_path / "x").write_bytes(data)
     with pytest.raises(AppError):
         sniff(tmp_path / "x", "a.zip")
+
+
+async def test_speech_output(admin, provider_url):
+    r = await admin.post("/speech", json={"text": "Good morning"})
+    assert r.headers["content-type"] == "audio/wav" and r.content.startswith(b"RIFF") and len(r.content) > 10_000
+    p = await admin.add_provider(f"{provider_url}/v1")
+    await admin.add_model(p["id"], "scripted-voice", ["tts"])
+    r = await admin.post("/speech", json={"text": "Good morning"})
+    assert r.headers["content-type"] == "audio/mpeg" and r.content.startswith(b"ID3")

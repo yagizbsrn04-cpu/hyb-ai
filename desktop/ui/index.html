@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>HYB AI</title><link rel="stylesheet" href="setup.css"></head>
+<body>
+<main>
+  <h1 data-t="title"></h1>
+  <p data-t="intro"></p>
+  <form>
+    <label for="address" data-t="address"></label>
+    <input id="address" autocomplete="off" spellcheck="false" placeholder="http://localhost:8000" aria-describedby="help message">
+    <p id="help" data-t="help"></p>
+    <p id="message" role="status"></p>
+    <div class="row"><button type="button" id="test" data-t="test"></button><button type="submit" class="primary" data-t="connect"></button></div>
+  </form>
+  <details><summary data-t="noServer"></summary><p data-t="noServerHelp"></p><pre>git clone &lt;repository&gt; hyb-ai
+cd hyb-ai
+./scripts/setup.sh
+docker compose up -d</pre></details>
+</main>
+<script src="setup.js"></script>
+</body>
+</html>

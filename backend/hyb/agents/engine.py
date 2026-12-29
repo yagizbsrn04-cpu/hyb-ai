@@ -21,7 +21,7 @@ from ..errors import AppError, LimitReached, ProviderError
 from ..models import File, Task, TaskEvent, TaskStep, UsageRecord, User
 from ..providers import router
 from ..providers.base import Msg
-from ..sources import SourceBook, verify
+from ..sources import SourceBook, StepSources, verify
 from ..tools.registry import BASE_GRANTS, REGISTRY, ToolContext, execute
 from ..tools.web import urls_in
 from ..trust import RULES, external
@@ -122,7 +122,7 @@ class Run:
     def tool_context(self, purpose: str, step: str | None = None) -> ToolContext:
         call = router.CallContext(self.task.owner_id, purpose, self.task.id, step, None, self.budget)
         cols = [uuid.UUID(c) for c in self.task.options.get("collection_ids") or []]
-        return ToolContext(self.task.owner_id, self.task.id, step, [uuid.UUID(f) for f in self.task.file_ids], cols, self.grants, self.book, call, self.urls)
+        return ToolContext(self.task.owner_id, self.task.id, step, [uuid.UUID(f) for f in self.task.file_ids], cols, self.grants, StepSources(self.book), call, self.urls)
 
     # Planning
 
@@ -252,7 +252,6 @@ class Run:
             await self.event(type_, data, s.key)
         while True:
             ctx = self.tool_context("agent", s.key)
-            before = set(self.book.items)
             try:
                 if s.type == "agent":
                     out = await self.agent_step(s, by_key, ctx, emit)
@@ -272,7 +271,7 @@ class Run:
                 if bad:
                     await emit("citations_removed", {"numbers": bad})
                 # Keep what this step found, and what it cites from earlier steps.
-                new = [self.book.items[n] for n in self.book.items if n not in before]
+                new = [self.book.items[n] for n in sorted(ctx.book.mine)] if isinstance(ctx.book, StepSources) else []
                 sources = {c["n"]: c for c in [*new, *cited]}
                 out |= {"report": text, "sources": list(sources.values()), "artifacts": ctx.artifacts}
                 await self.save_step(s, status="succeeded", output=out, finished_at=datetime.now(UTC))

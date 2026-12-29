@@ -1,5 +1,6 @@
 """The tools agents can use. Every file lookup is limited to the task's owner and scope."""
 import ast
+import json
 import math
 import operator
 import shutil
@@ -324,8 +325,8 @@ async def speech(owner_id: uuid.UUID, text: str, lang: str, call: router.CallCon
 async def data_profile(ctx: ToolContext, a: FileArg) -> ToolResult:
     f, path = await get_file(ctx, a.file_id, ("data",))
     data = await isolate.run_worker("profile", {"path": str(path), "fmt": f.format}, files=[path], seconds=150)
-    n = ctx.book.add({"type": "file", "file_id": str(f.id), "title": f.name, "page": None, "label": "Computed profile", "start_ms": None, "quote": ""})
-    return ToolResult(f"[{n}] Computed from {f.name}\n" + external(f.name, str(data)[:READ_LIMIT]), data)
+    n = ctx.book.add({"type": "file", "file_id": str(f.id), "title": f.name, "page": None, "label": "Computed profile", "start_ms": None, "quote": json.dumps(data, ensure_ascii=False)[:600]})
+    return ToolResult(f"[{n}] Computed from {f.name}\n" + external(f.name, json.dumps(data, ensure_ascii=False)[:READ_LIMIT]), data)
 
 
 class QueryArgs(BaseModel):

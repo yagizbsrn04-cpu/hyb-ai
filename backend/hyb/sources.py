@@ -29,6 +29,19 @@ class SourceBook:
         return n
 
 
+class StepSources(SourceBook):
+    """One step's view of the task's book. Steps run at the same time, so each keeps track of its own finds."""
+
+    def __init__(self, shared: SourceBook):
+        self.items = shared.items
+        self.mine: set[int] = set()
+
+    def add(self, citation: dict[str, Any]) -> int:
+        n = super().add(citation)
+        self.mine.add(n)
+        return n
+
+
 def refs(text: str) -> list[int]:
     out = [int(n) for m in _REF.finditer(text) for n in m.group(1).split(",")]
     return list(dict.fromkeys(out))

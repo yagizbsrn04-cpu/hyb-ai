@@ -2,7 +2,7 @@
 import asyncio
 import re
 import uuid
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Form, Query, UploadFile
 from fastapi.responses import FileResponse, Response
@@ -16,6 +16,7 @@ from ..jobs import enqueue
 from ..models import Chunk, Collection, File, Segment, User
 from ..processing.sniff import sniff
 from ..rag import search
+from ..tools.builtin import speech
 from .deps import DB, CurrentUser, audit, owned
 
 router = APIRouter(tags=["knowledge"])
@@ -208,3 +209,15 @@ async def search_files(body: SearchIn, user: CurrentUser) -> list[dict[str, Any]
     return [{**p.citation(i), "score": p.score} for i, p in enumerate(found, 1)]
 
 
+
+
+class SpeechIn(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
+    language: Literal["en", "tr"] = "en"
+
+
+@router.post("/speech")
+async def speak(body: SpeechIn, user: CurrentUser) -> Response:
+    """Reads text aloud with the user's speech model, or with the basic built-in voice."""
+    audio, fmt = await speech(user.id, body.text, body.language)
+    return Response(audio, media_type="audio/mpeg" if fmt == "mp3" else "audio/wav", headers={"Cache-Control": "no-store"})
