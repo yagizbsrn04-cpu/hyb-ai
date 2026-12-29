@@ -19,7 +19,7 @@ async def main() -> None:
             await c.execute(text(f'drop table if exists "{t}" cascade'))
     await dispose()
     shutil.rmtree(s.data_dir, ignore_errors=True)
-    subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], check=True)
+    subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], check=True)  # noqa: ASYNC221 - nothing else runs here
 
 
 asyncio.run(main())

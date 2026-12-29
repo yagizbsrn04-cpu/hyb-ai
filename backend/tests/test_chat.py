@@ -134,3 +134,10 @@ async def test_search_and_export(ready):
     assert (await ready.get("/conversations", params={"q": "zebra"})).json()["total"] == 1
     assert (await ready.get("/conversations", params={"q": "100%_"})).json()["total"] == 0
     assert "## You" in (await ready.get(f"/conversations/{conv}/export")).text
+
+
+async def test_many_simultaneous_requests_do_not_lock_up(ready):
+    """More requests at once than the database pool has connections."""
+    async with asyncio.timeout(25):
+        replies = await asyncio.gather(*(ready.get("/conversations") for _ in range(120)))
+    assert {r.status_code for r in replies} == {200}

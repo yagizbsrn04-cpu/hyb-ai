@@ -1,0 +1,162 @@
+{
+ "at": "2026-12-29T15:01:36+00:00",
+ "app_version": "0.1.0",
+ "dataset_version": 1,
+ "python": "3.13.18",
+ "provider": null,
+ "model": null,
+ "embedding_model": null,
+ "retrieval": {
+  "keyword": {
+   "all": {
+    "questions": 20,
+    "recall@1": 0.65,
+    "recall@5": 0.9,
+    "mrr@10": 0.763
+   },
+   "by_type": {
+    "direct": {
+     "questions": 9,
+     "recall@1": 0.667,
+     "recall@5": 1.0,
+     "mrr@10": 0.815
+    },
+    "paraphrase": {
+     "questions": 7,
+     "recall@1": 0.429,
+     "recall@5": 0.714,
+     "mrr@10": 0.562
+    },
+    "turkish": {
+     "questions": 4,
+     "recall@1": 1.0,
+     "recall@5": 1.0,
+     "mrr@10": 1.0
+    }
+   },
+   "median_ms": 2.7,
+   "rows": [
+    {
+     "id": "q01",
+     "type": "direct",
+     "rank": 1,
+     "ms": 14.1
+    },
+    {
+     "id": "q02",
+     "type": "direct",
+     "rank": 1,
+     "ms": 3.7
+    },
+    {
+     "id": "q03",
+     "type": "direct",
+     "rank": 2,
+     "ms": 2.7
+    },
+    {
+     "id": "q04",
+     "type": "paraphrase",
+     "rank": 1,
+     "ms": 2.4
+    },
+    {
+     "id": "q05",
+     "type": "paraphrase",
+     "rank": 3,
+     "ms": 2.7
+    },
+    {
+     "id": "q06",
+     "type": "paraphrase",
+     "rank": 1,
+     "ms": 2.8
+    },
+    {
+     "id": "q07",
+     "type": "paraphrase",
+     "rank": 2,
+     "ms": 2.1
+    },
+    {
+     "id": "q08",
+     "type": "direct",
+     "rank": 1,
+     "ms": 2.6
+    },
+    {
+     "id": "q09",
+     "type": "paraphrase",
+     "rank": null,
+     "ms": 2.4
+    },
+    {
+     "id": "q10",
+     "type": "direct",
+     "rank": 2,
+     "ms": 2.8
+    },
+    {
+     "id": "q11",
+     "type": "direct",
+     "rank": 3,
+     "ms": 2.7
+    },
+    {
+     "id": "q12",
+     "type": "direct",
+     "rank": 1,
+     "ms": 2.6
+    },
+    {
+     "id": "q13",
+     "type": "direct",
+     "rank": 1,
+     "ms": 2.9
+    },
+    {
+     "id": "q14",
+     "type": "paraphrase",
+     "rank": 1,
+     "ms": 2.5
+    },
+    {
+     "id": "q15",
+     "type": "direct",
+     "rank": 1,
+     "ms": 2.8
+    },
+    {
+     "id": "q16",
+     "type": "paraphrase",
+     "rank": 10,
+     "ms": 3.0
+    },
+    {
+     "id": "q17",
+     "type": "turkish",
+     "rank": 1,
+     "ms": 3.7
+    },
+    {
+     "id": "q18",
+     "type": "turkish",
+     "rank": 1,
+     "ms": 2.2
+    },
+    {
+     "id": "q19",
+     "type": "turkish",
+     "rank": 1,
+     "ms": 2.1
+    },
+    {
+     "id": "q20",
+     "type": "turkish",
+     "rank": 1,
+     "ms": 2.6
+    }
+   ]
+  }
+ }
+}

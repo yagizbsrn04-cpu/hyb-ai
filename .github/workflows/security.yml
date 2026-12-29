@@ -1,0 +1,28 @@
+name: Security
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule: [{ cron: "23 4 * * 1" }]
+permissions: { contents: read }
+jobs:
+  dependencies:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pipx run pip-audit -r backend/requirements.lock --no-deps --disable-pip --ignore-vuln CVE-2026-137940
+        # Ignored: needs PIL.ImageMath and TIFF input. HYB AI uses neither, and no fixed release exists yet.
+      - run: npm audit --audit-level=high
+        working-directory: web
+      - run: cargo install cargo-audit --locked && cargo audit
+        working-directory: desktop/src-tauri
+  codeql:
+    runs-on: ubuntu-24.04
+    permissions: { contents: read, security-events: write }
+    strategy: { matrix: { language: [python, javascript-typescript] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with: { languages: "${{ matrix.language }}" }
+      - uses: github/codeql-action/analyze@v3

@@ -1,0 +1,14 @@
+**/node_modules
+**/.next
+**/target
+**/__pycache__
+web/out
+.git
+.venv
+.env
+data
+backups
+desktop
+docs
+backend/tests
+backend/evals

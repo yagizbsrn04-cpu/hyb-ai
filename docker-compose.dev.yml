@@ -1,0 +1,8 @@
+# Only the database, for development. Run the backend and web interface from source (docs/development.md).
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment: { POSTGRES_USER: hyb, POSTGRES_DB: hyb, POSTGRES_PASSWORD: hyb }
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["devdb:/var/lib/postgresql/data", "./docker/init-dev.sql:/docker-entrypoint-initdb.d/init.sql:ro"]
+volumes: { devdb: {} }

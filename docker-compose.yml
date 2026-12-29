@@ -1,0 +1,39 @@
+# Production-oriented setup for one machine. Create .env first: ./scripts/setup.sh
+x-app: &app
+  image: hyb-ai:${HYB_VERSION:-0.1.0}
+  build: .
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    HYB_DATABASE_URL: postgresql+asyncpg://hyb:${POSTGRES_PASSWORD:?run scripts/setup.sh first}@db:5432/hyb
+  volumes: ["files:/data"]
+  extra_hosts: ["host.docker.internal:host-gateway"]  # reach Ollama on this computer
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  read_only: true
+  tmpfs: ["/tmp:size=4g,mode=1777"]
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment: { POSTGRES_USER: hyb, POSTGRES_DB: hyb, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "hyb"], interval: 5s, timeout: 3s, retries: 20 }
+
+  app:
+    <<: *app
+    # Only this computer can connect. Put a reverse proxy with HTTPS in front for anything else.
+    ports: ["${HYB_BIND:-127.0.0.1}:${HYB_PORT:-8000}:8000"]
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "curl", "-fs", "http://localhost:8000/health/ready"], interval: 10s, timeout: 5s, retries: 12, start_period: 20s }
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "hyb.worker"]
+    stop_grace_period: 30s
+    mem_limit: 6g
+    pids_limit: 1024
+    depends_on: { app: { condition: service_healthy } }
+
+volumes: { db: {}, files: {} }

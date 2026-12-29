@@ -10,6 +10,8 @@ import sys
 from typing import Any
 
 MAX_CELLS_PER_BLOCK = 60
+# Pillow can open dozens of formats. Only the accepted ones may reach its decoders.
+IMAGE_FORMATS = ("PNG", "JPEG", "WEBP", "GIF")
 
 
 class Expected(Exception):
@@ -309,7 +311,7 @@ def image_info(path: str, out: str | None = None, max_side: int = 1568) -> dict[
     from PIL import ExifTags, Image, ImageOps
     Image.MAX_IMAGE_PIXELS = 80_000_000
     try:
-        with Image.open(path) as im:
+        with Image.open(path, formats=IMAGE_FORMATS) as im:
             meta: dict[str, Any] = {"width": im.width, "height": im.height, "mode": im.mode, "frames": getattr(im, "n_frames", 1)}
             exif = im.getexif()
             for tag in ("Make", "Model", "DateTime", "Software"):
@@ -338,7 +340,7 @@ def ocr_image(paths: list[str], lang: str) -> list[str]:
     Image.MAX_IMAGE_PIXELS = 80_000_000
     out = []
     for p in paths:
-        with Image.open(p) as im:
+        with Image.open(p, formats=IMAGE_FORMATS) as im:
             img = im.convert("RGB")
             if max(img.size) < 1200:
                 img = img.resize((img.width * 2, img.height * 2))

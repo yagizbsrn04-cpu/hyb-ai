@@ -50,8 +50,10 @@ async def current_user(request: Request, db: DB) -> User:
     sess, user = row
     if now - sess.last_seen_at > timedelta(minutes=5):
         sess.last_seen_at = now
-        await db.commit()
     request.state.session_id = sess.id
+    # Gives the connection back before the rate limiter takes one. Holding one while waiting for another
+    # locks the server up once every connection is held by a request that waits.
+    await db.commit()
     await rate_limit(f"user:{user.id}", get_settings().rate_limit_per_minute)
     return user
 

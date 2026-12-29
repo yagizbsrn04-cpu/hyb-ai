@@ -322,8 +322,8 @@ async def get_workflow(workflow_id: uuid.UUID, user: CurrentUser, db: DB) -> dic
 
 @router.put("/workflows/{workflow_id}")
 async def put_workflow(workflow_id: uuid.UUID, body: WorkflowIn, user: CurrentUser, db: DB) -> dict[str, Any]:
-    w = await owned(db, Workflow, workflow_id, user)
     await _check_agents(user, body.graph)
+    w = await owned(db, Workflow, workflow_id, user)
     w.name, w.description, w.graph = body.name, body.description, body.graph.model_dump(by_alias=True)
     await db.commit()
     await db.refresh(w)
