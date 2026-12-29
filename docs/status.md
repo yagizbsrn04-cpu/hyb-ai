@@ -13,6 +13,7 @@ Version 0.1.0, checked on 29 December 2026 on Ubuntu 24.04 with Python 3.13, Nod
 | Type checks and linters (mypy, ruff, tsc, eslint) | No findings |
 | Automated accessibility check, 10 pages, 1280 and 375 pixels wide | No WCAG A or AA findings by axe-core |
 | Known vulnerabilities (`pip-audit`, `npm audit`) | 1: CVE-2026-137940 in Pillow. Needs TIFF input and ImageMath, neither of which HYB AI uses. No fix was available. |
+| Production install without Docker, from the lock file, unprivileged user, separate worker | Setup token, upload, running code and password reset worked |
 | Linux desktop package (.deb) | Built, installed, connected to a server, reconnected after a restart |
 
 ## What was not tested
