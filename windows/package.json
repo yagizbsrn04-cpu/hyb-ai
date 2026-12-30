@@ -1,0 +1,44 @@
+{
+  "name": "hyb-ai-windows",
+  "productName": "HYB AI",
+  "version": "0.1.1",
+  "description": "HYB AI for Windows",
+  "author": "HYB AI contributors",
+  "license": "Apache-2.0",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "build": "./build.sh"
+  },
+  "build": {
+    "appId": "ai.hyb.windows",
+    "files": [
+      "src/**",
+      "package.json"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "electronLanguages": [
+      "tr",
+      "en-US"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true
+    },
+    "win": {
+      "target": "dir",
+      "icon": "build/icon.ico"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0"
+  }
+}

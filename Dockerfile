@@ -4,6 +4,7 @@ WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY web/ ./
+ENV NEXT_TELEMETRY_DISABLED=1
 RUN npx next build
 
 FROM python:3.13-slim-bookworm

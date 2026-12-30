@@ -18,3 +18,4 @@ desktop/src-tauri/gen/
 data/
 backups/
 .DS_Store
+windows/dist/

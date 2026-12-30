@@ -219,6 +219,10 @@ These are separate programs that HYB AI starts. They are not part of its source 
 | vfile-message | 4.0.4 | MIT |
 | zwitch | 2.0.4 | MIT |
 
+## Windows app
+
+Electron is MIT. Chromium and its components: see `LICENSES.chromium.html` in the installed folder. Instrument Serif is OFL-1.1.
+
 ## Desktop app
 
 Tauri and its plugins are MIT or Apache-2.0. `cargo metadata` in `desktop/src-tauri` lists all crates and their licenses.

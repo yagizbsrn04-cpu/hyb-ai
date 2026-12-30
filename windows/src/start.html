@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'"><title>HYB AI</title><link rel="stylesheet" href="start.css"></head>
+<body>
+<svg class="trace" aria-hidden="true" viewBox="4.8 6 30.4 28" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M20 4v32M20 20C20 11 13 6 5 6M20 20c0-9 7-14 15-14M20 20c0 9-7 14-15 14M20 20c0 9 7 14 15 14"/></svg>
+<main>
+  <h1>HYB AI</h1>
+  <p id="text" role="status"></p>
+  <p id="hint"></p>
+  <div id="bar" aria-hidden="true"><i></i></div>
+  <form id="form" hidden><label for="address" id="label"></label><div><input id="address" spellcheck="false" autocomplete="off" placeholder="http://localhost:8010"><button id="connect"></button></div><p id="message" role="alert"></p></form>
+  <div id="actions" hidden><button id="retry"></button><button id="change" class="quiet"></button></div>
+</main>
+<script src="start.js"></script>
+</body>
+</html>

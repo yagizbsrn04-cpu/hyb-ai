@@ -5,13 +5,22 @@ on:
   push: { tags: ["v*"] }
 permissions: { contents: write }
 jobs:
+  windows:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: sudo apt-get update && sudo apt-get install -y nsis
+      - run: ./windows/build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: installer-windows, path: windows/dist/HYB-AI-Kurulum.exe }
   build:
     strategy:
       fail-fast: false
       matrix:
         include:
           - { os: ubuntu-22.04, bundles: "deb,rpm,appimage" }
-          - { os: windows-latest, bundles: "nsis,msi" }
           - { os: macos-latest, bundles: "app,dmg", target: universal-apple-darwin }
     runs-on: ${{ matrix.os }}
     steps:

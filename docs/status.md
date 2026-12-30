@@ -23,7 +23,8 @@ Version 0.1.1. Backend, desktop and load results are from 0.1.0 on 29 December 2
 - **Docker, beyond one machine.** The image of 0.1.0 was built and started on one Windows computer with Docker Desktop. The CI workflow builds and starts the stack.
 - **CI.** The workflows have not run yet.
 - **Backup and restore scripts.** Not run, because they need the containers.
-- **Windows and macOS installers, AppImage.** Configured in CI, not built. The .rpm was built but not installed. No installer is signed, so Windows and macOS will show a warning.
+- **The Windows installer on Windows.** It was built on Linux and its archive checked. The app itself was run on Linux against a real server: ten checks passed. Neither was run on Windows.
+- **macOS installer, AppImage.** Configured in CI, not built. The .rpm was built but not installed. No installer is signed, so Windows and macOS will show a warning.
 
 ## What is partly there
 

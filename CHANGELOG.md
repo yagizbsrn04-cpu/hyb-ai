@@ -3,6 +3,7 @@
 ## 0.1.1 (not released yet)
 
 - New design: charcoal and off-white themes, a slim icon rail, a new mark, Instrument Serif and Hanken Grotesk.
+- Windows app with an installer. It starts Docker and HYB AI when they are off.
 - Model choice on the Command Center.
 - Built-in agents and tools have Turkish names.
 - Stop cannot be pressed by accident right after sending.

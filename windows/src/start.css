@@ -1,0 +1,17 @@
+@font-face { font-family: "HYB Serif"; src: url(fonts/serif-ext.woff2) format("woff2"); unicode-range: U+0100-02FF, U+1E00-1EFF; }
+@font-face { font-family: "HYB Serif"; src: url(fonts/serif.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { display: grid; place-items: center; overflow: hidden; background: #1c1c1d; color: #f0f0ee; font: 16px/1.55 "Segoe UI", system-ui, sans-serif; user-select: none; }
+.trace { position: fixed; inset: 0 auto 0 50%; width: min(70rem, 170vw); height: 100%; transform: translateX(-50%); fill: none; stroke: #2b2b2c; stroke-width: 3.5; stroke-linecap: round; }
+main { position: relative; width: min(30rem, calc(100vw - 3rem)); text-align: center; }
+h1 { margin: 0 0 1.2rem; font: 400 4.6rem/1 "HYB Serif", Georgia, serif; letter-spacing: .01em; }
+p { margin: .35rem 0; } #text { font-size: 1.1rem; } #hint { color: #a6a6a2; min-height: 1.55em; }
+#bar { height: 2px; margin: 1.6rem auto 0; width: 12rem; background: #373738; overflow: hidden; } #bar i { display: block; height: 100%; width: 35%; background: #f0f0ee; animation: slide 1.6s ease-in-out infinite; }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+@media (prefers-reduced-motion: reduce) { #bar i { animation-duration: 6s; } }
+form { margin-top: 1.4rem; text-align: start; } form div { display: flex; gap: .5rem; margin-top: .3rem; } label { font-weight: 600; }
+input { flex: 1; min-width: 0; height: 2.6rem; padding: 0 .9rem; font: inherit; color: inherit; background: #242425; border: 1px solid #4a4a4c; border-radius: 10px; }
+button { min-height: 2.6rem; padding: 0 1.1rem; font: inherit; font-weight: 600; color: #1c1c1d; background: #f0f0ee; border: 1px solid transparent; border-radius: 10px; cursor: pointer; } button.quiet { color: #f0f0ee; background: #242425; border-color: #4a4a4c; } button:disabled { opacity: .5; }
+#actions { display: flex; justify-content: center; gap: .6rem; margin-top: 1.4rem; } #message { color: #efa091; min-height: 1.55em; }
+:focus-visible { outline: 2px solid #f0f0ee; outline-offset: 2px; }

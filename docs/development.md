@@ -40,7 +40,11 @@ Tests start a real worker, a real database and real tools. Only the model provid
 - **A language:** copy `web/src/messages/en.ts`, translate it, and add one line in `web/src/lib/i18n.tsx`. Layout uses logical directions, so a right-to-left language needs only `dir: "rtl"`. A test compares keys and placeholders.
 - **A dependency:** change `pyproject.toml`, then make the lock file again in a clean Python 3.13 environment on Linux: `pip install "./backend[local-speech]" && pip freeze | grep -v ^hyb-ai > backend/requirements.lock`.
 
-## Desktop app
+## Windows app
+
+`windows/` is an Electron app with its own installer. It can be built on Linux: `sudo apt install nsis && ./windows/build.sh`. The logic that finds and starts the server is in `src/server.js` and is tested without Electron.
+
+## Desktop app for Linux and macOS
 
 Install Rust and the [Tauri system packages](https://tauri.app/start/prerequisites/), then:
 

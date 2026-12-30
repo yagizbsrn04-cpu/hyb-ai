@@ -65,11 +65,12 @@ hyb.example.com {
 The app is a window for a HYB AI server. It contains neither the server nor a model.
 
 - **Linux:** install the `.deb` or `.rpm` from the release page.
-- **Windows and macOS:** installers come from the "Desktop" CI workflow. They are not signed, so the system shows a warning.
+- **Windows:** run `HYB-AI-Kurulum.exe`. It is not signed, so Windows shows a warning. This app finds the server on your computer by itself. If the server is off, it starts Docker Desktop and HYB AI and waits for them. To switch servers, press Alt and choose **HYB AI > Change server**.
+- **macOS:** installers come from the "Desktop" CI workflow. They are not signed, so the system shows a warning.
 
 At first start, enter the server address and press **Test connection**, then **Connect**. Addresses outside your network must use `https://`. To switch later, use the menu **HYB AI > Change server**.
 
-To build it yourself, see [Development](development.md#desktop-app).
+To build it yourself, see [Development](development.md#windows-app).
 
 ## Upgrade
 
