@@ -33,7 +33,7 @@ test("1. set up the first account and sign in again", async () => {
   await expect(page.getByText("The email or password is wrong.")).toBeVisible();
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "What do you want done?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Good .*, Ada$/ })).toBeVisible();
 });
 
 test("2. configure a provider and a model", async () => {
@@ -156,7 +156,7 @@ test("memory, agents, usage and Turkish", async () => {
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByRole("button", { name: /^Prefers short answers/ })).toBeVisible();
   await page.goto("/agents");
-  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(10);
+  await expect(page.getByRole("main").getByRole("heading", { level: 2 })).toHaveCount(10);
   await shot(page, "agent-studio");
   await page.goto("/usage");
   await expect(page.getByText("scripted-chat")).toBeVisible();
@@ -168,7 +168,7 @@ test("memory, agents, usage and Turkish", async () => {
   await page.getByLabel("Görünüm").selectOption("dark");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Ne yapılsın istersiniz?" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Ne yapılsın istersiniz?" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Son dosyalar" })).toBeVisible();
   await page.waitForLoadState("networkidle").catch(() => {});
   await shot(page, "command-center-dark-tr");

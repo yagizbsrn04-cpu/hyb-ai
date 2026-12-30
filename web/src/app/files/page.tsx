@@ -54,7 +54,7 @@ export default function Files() {
       {error && <Problem error={error} onRetry={() => mutate()} />}
       {/* Dropping is an extra; the button above does the same with a keyboard. */}
       { }
-      <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop} className={`rounded-lg border bg-panel ${over ? "border-accent" : "border-line"}`}>
+      <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop} className={`overflow-hidden rounded-2xl border bg-panel ${over ? "border-accent" : "border-line"}`}>
         {up.busy.map((n, i) => <p key={i} role="status" className="border-b border-line px-4 py-2.5 text-sm text-run">{t("file.uploading", { name: n })}</p>)}
         {!data ? !error && <div className="px-4"><Spinner /></div> : !data.items.length ? <div className="px-4 py-3"><p className="font-medium">{t("file.none")}</p><p className="text-soft">{t("file.drop")}</p><p className="mt-1 text-sm text-soft">{t("file.formats")}</p></div> : (
           <ul className="divide-y divide-line">{data.items.map((f) => { const Icon = KIND_ICON[f.kind]; return (

@@ -1,6 +1,6 @@
 # Third-party licenses
 
-Generated from package metadata for 0.1.0. Check a component's own files before you redistribute it.
+Generated from package metadata for 0.1.1. Check a component's own files before you redistribute it.
 
 ## Programs used by the server
 
@@ -97,7 +97,8 @@ These are separate programs that HYB AI starts. They are not part of its source 
 
 | Package | Version | License |
 | --- | --- | --- |
-| @fontsource-variable/schibsted-grotesk | 6.0.1 | OFL-1.1 |
+| @fontsource-variable/hanken-grotesk | 6.0.2 | OFL-1.1 |
+| @fontsource/instrument-serif | 6.0.1 | OFL-1.1 |
 | @next/env | 16.5.3 | MIT |
 | @next/safe-image-optimization | 0.0.5 | MIT |
 | @swc/helpers | 0.5.24 | Apache-2.0 |

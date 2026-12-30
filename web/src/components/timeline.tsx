@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useAgents } from "@/lib/catalog";
 import { useI18n } from "@/lib/i18n";
-import type { Agent, Step } from "@/lib/types";
-import { useApi } from "@/lib/api";
+import type { Step } from "@/lib/types";
 import type { Key } from "@/messages/en";
 
 const LANES = new Set(["orchestrator", "research", "vision", "audio", "video", "document", "coding", "data"]);
@@ -13,7 +13,7 @@ export function duration(ms: number) { return ms < 60_000 ? `${(ms / 1000).toFix
 /** Each step is a lane. Bars share one time axis, so parallel work and waiting are visible at a glance. */
 export function Timeline({ steps, selected, onSelect }: { steps: Step[]; selected: string | null; onSelect: (key: string) => void }) {
   const { t } = useI18n();
-  const { data: agents } = useApi<Agent[]>("/agents");
+  const { data: agents } = useAgents();
   const live = steps.some((s) => s.status === "running");
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { if (!live) return; setNow(Date.now()); const i = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(i); }, [live]);

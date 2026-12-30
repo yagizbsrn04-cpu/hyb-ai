@@ -1,6 +1,6 @@
 {
   "name": "hyb-ai-web",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "license": "Apache-2.0",
   "scripts": {
@@ -12,12 +12,13 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/schibsted-grotesk": "^6.0.1",
+    "@fontsource-variable/hanken-grotesk": "^6.0.2",
+    "@fontsource/instrument-serif": "^6.0.1",
     "lucide-react": "^1.96.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-markdown": "^10.1.0",
+    "react-markdown": "^10.1.1",
     "remark-gfm": "^4.0.1",
     "swr": "^2.5.1"
   },

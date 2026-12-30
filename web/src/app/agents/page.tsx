@@ -7,6 +7,7 @@ import { Content } from "@/components/shell";
 import { laneColor } from "@/components/timeline";
 import { Button, Dialog, Input, PageHead, Problem, Select, Spinner, Textarea, Toggle, useAction, useUi } from "@/components/ui";
 import { api, useApi } from "@/lib/api";
+import { useAgents, useTools } from "@/lib/catalog";
 import { useI18n } from "@/lib/i18n";
 import type { Agent, Model, Task, Tool } from "@/lib/types";
 
@@ -62,14 +63,14 @@ export default function Agents() {
   const { t } = useI18n();
   const { confirm } = useUi();
   const { run } = useAction();
-  const { data, error, mutate } = useApi<Agent[]>("/agents");
-  const { data: tools } = useApi<Tool[]>("/tools");
+  const { data, error, mutate } = useAgents();
+  const { data: tools } = useTools();
   const [edit, setEdit] = useState<Agent | "new" | null>(null), [test, setTest] = useState<Agent | null>(null);
   const remove = async (a: Agent) => { if (await confirm({ title: t("file.deleteTitle", { name: a.name }) })) run("delete", async () => { await api("DELETE", `/agents/${a.key}`); mutate(); }); };
   return (
     <Content><PageHead title={t("agent.title")}><Button look="primary" icon={<Plus size={16} />} disabled={!data || !tools} onClick={() => setEdit("new")}>{t("agent.new")}</Button></PageHead>
       {error && <Problem error={error} onRetry={() => mutate()} />}
-      {!data || !tools ? !error && <Spinner /> : <ul className="divide-y divide-line rounded-lg border border-line bg-panel">{data.map((a) => (
+      {!data || !tools ? !error && <Spinner /> : <ul className="divide-y divide-line rounded-2xl border border-line bg-panel">{data.map((a) => (
         <li key={a.key} className={`flex flex-wrap items-start gap-x-4 gap-y-2 p-4 ${a.enabled ? "" : "opacity-65"}`}>
           <span className="mt-1 h-10 w-1.5 shrink-0 rounded-sm" style={{ background: laneColor(a.base) }} aria-hidden />
           <div className="min-w-0 flex-1 basis-64"><h2 className="break-words">{a.name}{!a.enabled && <span className="text-sm font-normal text-soft"> ({t("agent.off")})</span>}</h2><p>{a.description}</p>

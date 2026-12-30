@@ -32,7 +32,7 @@ function View({ id }: { id: string }) {
   const remove = async () => { if (await confirm({ title: t("file.deleteTitle", { name: f.name }), help: t("file.deleteHelp") })) run("delete", async () => { await api("DELETE", `/files/${id}`); router.push("/files"); }); };
   return (<>
     <PageHead title={f.name}>
-      <a href={fileUrl(id)} download={f.name} className="inline-flex min-h-9 items-center gap-2 rounded-md border border-line bg-panel px-3.5 text-sm font-medium hover:bg-sunk"><Download size={16} />{t("act.download")}</a>
+      <a href={fileUrl(id)} download={f.name} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-line bg-panel px-3.5 text-sm font-medium hover:bg-sunk"><Download size={16} />{t("act.download")}</a>
       <Button icon={<RefreshCw size={16} />} disabled={isActive(f.status)} busy={busy === "again"} onClick={() => run("again", async () => { await api("POST", `/files/${id}/reindex`); mutate(); })}>{t("file.reindex")}</Button>
       <Button label={t("act.delete")} icon={<Trash2 size={16} />} onClick={remove} />
     </PageHead>

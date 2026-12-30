@@ -16,13 +16,13 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { look?: keyof type
 export function Button({ look = "plain", busy, icon, label, children, className = "", disabled, ...p }: ButtonProps) {
   return (
     <button type="button" {...p} disabled={disabled || busy} aria-label={label} title={label} aria-busy={busy || undefined}
-      className={`inline-flex min-h-9 items-center justify-center gap-2 rounded-md text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 ${children ? "px-3.5" : "w-9"} ${LOOK[look]} ${className}`}>
+      className={`inline-flex min-h-9 items-center justify-center gap-2 rounded-lg text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${children ? "px-3.5" : "w-9"} ${LOOK[look]} ${className}`}>
       {busy ? <LoaderCircle size={16} className="animate-spin" aria-hidden /> : icon}{children}
     </button>
   );
 }
 
-const box = "w-full rounded-md border border-line bg-panel px-3 text-ink placeholder:text-soft disabled:opacity-60 aria-[invalid=true]:border-bad";
+const box = "w-full rounded-lg border border-line bg-panel px-3 text-ink placeholder:text-soft disabled:opacity-60 aria-[invalid=true]:border-bad";
 type FieldProps = { label: string; help?: ReactNode; error?: string; className?: string };
 function useField({ help, error }: Pick<FieldProps, "help" | "error">) {
   const id = useId();
@@ -80,10 +80,10 @@ export function Problem({ error, onRetry }: { error: unknown; onRetry?: () => vo
   );
 }
 
-const TONE: Record<string, string> = { succeeded: "bg-good-bg text-good", ready: "bg-good-bg text-good", failed: "bg-bad-bg text-bad", running: "bg-run-bg text-run", processing: "bg-run-bg text-run", queued: "bg-run-bg text-run" };
+const TONE: Record<string, string> = { succeeded: "text-good", ready: "text-good", failed: "text-bad", running: "text-run", processing: "text-run", queued: "text-run" };
 export function Status({ value }: { value: string }) {
   const { t } = useI18n();
-  return <span className={`inline-block shrink-0 rounded px-2 py-0.5 text-[13px] font-medium ${TONE[value] ?? "bg-tint text-soft"}`}>{t(`status.${value}` as Key)}</span>;
+  return <span className={`inline-flex shrink-0 items-center gap-1.5 text-[13px] ${TONE[value] ?? "text-soft"}`}><span aria-hidden className="size-1.5 rounded-full bg-current" />{t(`status.${value}` as Key)}</span>;
 }
 
 export function Dialog({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
@@ -94,7 +94,7 @@ export function Dialog({ title, onClose, children, wide }: { title: string; onCl
   useEffect(() => { const d = ref.current; const from = document.activeElement as HTMLElement | null; d?.showModal(); return () => { d?.close(); from?.focus?.(); }; }, []);
   return (
     <dialog ref={ref} aria-labelledby={id} onCancel={(e) => { e.preventDefault(); onClose(); }}
-      className={`m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-xl bg-panel p-5 text-ink ${wide ? "max-w-3xl" : "max-w-lg"}`}>
+      className={`m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] overflow-y-auto rounded-2xl border border-line bg-panel p-6 text-ink ${wide ? "max-w-3xl" : "max-w-lg"}`}>
       <div className="mb-4 flex items-start justify-between gap-3"><h2 id={id} className="min-w-0 break-words">{title}</h2><Button look="quiet" label={t("act.close")} icon={<X size={18} />} onClick={onClose} className="-me-1.5 -mt-1.5 shrink-0" /></div>
       {children}
     </dialog>
@@ -168,7 +168,7 @@ export function CopyButton({ text }: { text: string }) {
 export function PageHead({ title, children }: { title: string; children?: ReactNode }) {
   return <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h1 className="min-w-0 break-words">{title}</h1>{children && <div className="flex flex-wrap gap-2">{children}</div>}</div>;
 }
-export const Panel = ({ children, className = "" }: { children: ReactNode; className?: string }) => <section className={`rounded-lg border border-line bg-panel p-4 sm:p-5 ${className}`}>{children}</section>;
+export const Panel = ({ children, className = "" }: { children: ReactNode; className?: string }) => <section className={`rounded-2xl border border-line bg-panel p-4 sm:p-6 ${className}`}>{children}</section>;
 
 export const bytes = (n: number, num: (n: number, o?: Intl.NumberFormatOptions) => string) =>
   n < 1024 ? num(n, { style: "unit", unit: "byte" }) : n < 1048576 ? num(n / 1024, { style: "unit", unit: "kilobyte", maximumFractionDigits: 0 }) : num(n / 1048576, { style: "unit", unit: "megabyte", maximumFractionDigits: 1 });

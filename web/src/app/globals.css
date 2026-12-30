@@ -1,40 +1,45 @@
 @import "tailwindcss";
-@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource-variable/hanken-grotesk";
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --ground: #edf1f2; --panel: #ffffff; --sunk: #f6f8f8; --line: #d3dcde; --ink: #14252a; --soft: #50646a;
-  --accent: #0b5c6b; --accent-ink: #ffffff; --tint: #dcebed; --run: #9a5b00; --run-bg: #fbecd2; --bad: #a93226; --bad-bg: #fae3df; --good: #2c6b3a; --good-bg: #dfefe2;
-  --lane-orchestrator: #0b5c6b; --lane-research: #5a4fa3; --lane-vision: #a3456b; --lane-audio: #9a5b00; --lane-video: #a93226; --lane-document: #2f6f9f;
-  --lane-coding: #3f6b2c; --lane-data: #7a5c1e; --lane-tool: #50646a;
+  --ground: #fafaf9; --side: #fafaf9; --panel: #ffffff; --sunk: #f4f4f2; --line: #e0e0dd; --ink: #1c1c1d; --soft: #5f5f5c; --trace: #e6e6e3;
+  --accent: #1c1c1d; --accent-ink: #fafaf9; --tint: #ececea; --run: #805008; --run-bg: #f7ecd5; --bad: #a02f22; --bad-bg: #f8e4df; --good: #3c6440; --good-bg: #e4ecdf;
+  --lane-orchestrator: #55555a; --lane-research: #675a99; --lane-vision: #98496d; --lane-audio: #805008; --lane-video: #a02f22; --lane-document: #3f6b8c;
+  --lane-coding: #4d6b35; --lane-data: #75601f; --lane-tool: #5f5f5c;
   color-scheme: light;
 }
 [data-theme="dark"] {
-  --ground: #0f191c; --panel: #17252a; --sunk: #122024; --line: #2c3f45; --ink: #e4edee; --soft: #9fb3b8;
-  --accent: #6cc3d3; --accent-ink: #0b1e23; --tint: #1f3a41; --run: #f0b45a; --run-bg: #3a2c14; --bad: #f09a8f; --bad-bg: #40211d; --good: #8fcf9d; --good-bg: #1c3a24;
-  --lane-orchestrator: #6cc3d3; --lane-research: #aca2f0; --lane-vision: #e996b8; --lane-audio: #f0b45a; --lane-video: #f09a8f; --lane-document: #8fc1e8;
-  --lane-coding: #a3cf8c; --lane-data: #dcc07c; --lane-tool: #9fb3b8;
+  --ground: #1c1c1d; --side: #1c1c1d; --panel: #242425; --sunk: #202021; --line: #373738; --ink: #f0f0ee; --soft: #a6a6a2; --trace: #323233;
+  --accent: #f0f0ee; --accent-ink: #1c1c1d; --tint: #2e2e2f; --run: #e5b465; --run-bg: #3a3020; --bad: #efa091; --bad-bg: #432823; --good: #a4c79c; --good-bg: #2a3627;
+  --lane-orchestrator: #c4c4c0; --lane-research: #b5a9e6; --lane-vision: #e29dbb; --lane-audio: #e5b465; --lane-video: #efa091; --lane-document: #9dc0dd;
+  --lane-coding: #b0c997; --lane-data: #d6c081; --lane-tool: #a6a6a2;
   color-scheme: dark;
 }
 @theme inline {
-  --font-sans: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --font-sans: "Hanken Grotesk Variable", system-ui, sans-serif; --font-serif: "Instrument Serif", Georgia, serif;
+  --color-side: var(--side);
   --color-ground: var(--ground); --color-panel: var(--panel); --color-sunk: var(--sunk); --color-line: var(--line); --color-ink: var(--ink); --color-soft: var(--soft);
   --color-accent: var(--accent); --color-accent-ink: var(--accent-ink); --color-tint: var(--tint); --color-run: var(--run); --color-run-bg: var(--run-bg);
   --color-bad: var(--bad); --color-bad-bg: var(--bad-bg); --color-good: var(--good); --color-good-bg: var(--good-bg);
 }
 @layer base {
   body { background: var(--ground); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.5; }
-  h1 { font-size: 1.6rem; font-weight: 650; letter-spacing: -0.015em; line-height: 1.2; }
-  h2 { font-size: 1.1rem; font-weight: 650; letter-spacing: -0.005em; }
-  h3 { font-size: 0.95rem; font-weight: 650; }
+  h1 { font-family: var(--font-serif); font-size: 2.35rem; font-weight: 400; letter-spacing: -0.012em; line-height: 1.12; }
+  h2 { font-family: var(--font-serif); font-size: 1.5rem; font-weight: 400; line-height: 1.25; }
+  h3 { font-size: 0.94rem; font-weight: 600; }
   button:not(:disabled), select, summary, [role="button"] { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   dialog::backdrop { background: rgb(8 20 24 / 0.5); }
 }
-.prose-hyb { overflow-wrap: anywhere; }
+.prose-hyb { overflow-wrap: anywhere; font-size: 1.05rem; line-height: 1.65; }
+.prose-hyb :is(code, pre, table) { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+.prose-hyb table { font-family: var(--font-sans); font-size: 0.9rem; }
 .prose-hyb > * + * { margin-top: 0.75em; }
-.prose-hyb h1, .prose-hyb h2, .prose-hyb h3 { font-size: 1.05rem; font-weight: 650; margin-top: 1.25em; }
-.prose-hyb h1 { font-size: 1.25rem; }
+.prose-hyb h1, .prose-hyb h2, .prose-hyb h3 { font-family: var(--font-serif); font-size: 1.4rem; font-weight: 400; margin-top: 1.2em; }
+.prose-hyb h1 { font-size: 1.7rem; }
+.prose-hyb strong { font-weight: 600; }
 .prose-hyb ul { list-style: disc; padding-inline-start: 1.3em; }
 .prose-hyb ol { list-style: decimal; padding-inline-start: 1.5em; }
 .prose-hyb a { color: var(--accent); text-decoration: underline; }

@@ -48,7 +48,7 @@ export function Chips({ files, busy, onRemove }: { files: { id: string; name: st
   return (
     <ul className="flex flex-wrap gap-1.5">
       {files.map((f) => { const Icon = KIND_ICON[f.kind as keyof typeof KIND_ICON] ?? FileText; return (
-        <li key={f.id} className="flex max-w-full items-center gap-1.5 rounded-md bg-tint px-2 py-1 text-sm"><Icon size={14} className="shrink-0" aria-hidden /><span className="truncate">{f.name}</span>
+        <li key={f.id} className="flex max-w-full items-center gap-1.5 rounded-lg bg-tint px-2.5 py-1 text-sm"><Icon size={14} className="shrink-0" aria-hidden /><span className="truncate">{f.name}</span>
           {onRemove && <button type="button" aria-label={`${t("act.remove")}: ${f.name}`} onClick={() => onRemove(f.id)}><X size={14} /></button>}</li>); })}
       {busy.map((n, i) => <li key={`${n}${i}`} className="flex max-w-full items-center gap-1.5 rounded-md bg-run-bg px-2 py-1 text-sm text-run"><LoaderCircle size={14} className="shrink-0 animate-spin" aria-hidden /><span className="truncate">{t("file.uploading", { name: n })}</span></li>)}
     </ul>

@@ -1,6 +1,6 @@
 # Production-oriented setup for one machine. Create .env first: ./scripts/setup.sh
 x-app: &app
-  image: hyb-ai:${HYB_VERSION:-0.1.0}
+  image: hyb-ai:${HYB_VERSION:-0.1.1}
   build: .
   restart: unless-stopped
   env_file: .env

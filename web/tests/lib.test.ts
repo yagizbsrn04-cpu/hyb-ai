@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { linkCitations } from "@/components/rich";
+import { CATALOG } from "@/lib/catalog";
 import { ApiError, errorText, readEvents } from "@/lib/api";
 import { guessCaps } from "@/lib/guess";
 import { format } from "@/lib/i18n";
@@ -11,6 +12,12 @@ describe("translations", () => {
     expect(Object.keys(tr).sort()).toEqual(Object.keys(en).sort());
     const vars = (s: string) => [...s.replace(/\{\{.*?\}\}/g, "").matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
     for (const k of Object.keys(en) as Key[]) expect(vars(tr[k]), k).toEqual(vars(en[k]));
+  });
+  it("translates every built-in agent and tool", async () => {
+    const { readFileSync } = await import("node:fs");
+    const py = (f: string) => readFileSync(`../backend/hyb/${f}`, "utf8");
+    expect(Object.keys(CATALOG.tr!.agents).sort()).toEqual([...py("agents/definitions.py").matchAll(/AgentDef\("(\w+)"/g)].map((m) => m[1]).sort());
+    expect(Object.keys(CATALOG.tr!.tools).sort()).toEqual([...py("tools/builtin.py").matchAll(/^@tool\("(\w+)"/gm)].map((m) => m[1]).sort());
   });
   it("keeps workflow syntax when it fills in values", () => {
     expect(format("{n} of {{n}} and {missing}", { n: 3 })).toBe("3 of {{n}} and {missing}");

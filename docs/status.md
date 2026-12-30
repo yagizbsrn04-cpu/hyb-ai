@@ -1,13 +1,13 @@
 # Status and limits
 
-Version 0.1.0, checked on 29 December 2026 on Ubuntu 24.04 with Python 3.13, Node 22 and PostgreSQL 16.
+Version 0.1.1. Backend, desktop and load results are from 0.1.0 on 29 December 2026; the web interface was tested again on 31 December 2026 on Ubuntu 24.04 with Python 3.13, Node 22 and PostgreSQL 16.
 
 ## What was tested
 
 | Check | Result |
 | --- | --- |
 | Backend tests (`pytest`) | 100 passed |
-| Web unit and component tests (`vitest`) | 15 passed |
+| Web unit and component tests (`vitest`) | 16 passed |
 | Browser journeys against the real server (`playwright`, Chromium) | 12 passed |
 | Desktop tests (`cargo test`) | 2 passed |
 | Type checks and linters (mypy, ruff, tsc, eslint) | No findings |
@@ -18,9 +18,9 @@ Version 0.1.0, checked on 29 December 2026 on Ubuntu 24.04 with Python 3.13, Nod
 
 ## What was not tested
 
-- **Real AI providers.** The adapters follow the documented APIs and are tested against recorded wire formats and a scripted server. No request to OpenAI, Anthropic, Gemini, Hugging Face or Ollama was made. Answer quality is therefore unknown.
+- **Most real AI providers.** Chat with Google Gemini worked on a user's machine: an ordinary answer, and a question about a PDF with a correct page citation. Tasks, agents, images and speech have not been tried with a real model. The adapters follow the documented APIs and are tested against recorded wire formats and a scripted server. No request to OpenAI, Anthropic, Hugging Face or Ollama was made. Answer quality has not been measured.
 - **Real search services.** Only the SearXNG format was exercised, by the scripted server. Opening public web pages was not tested; blocking internal addresses was.
-- **Docker images.** The Compose files are valid, but no image was built because the build environment could not reach Docker Hub. The CI workflow builds and starts the stack.
+- **Docker, beyond one machine.** The image of 0.1.0 was built and started on one Windows computer with Docker Desktop. The CI workflow builds and starts the stack.
 - **CI.** The workflows have not run yet.
 - **Backup and restore scripts.** Not run, because they need the containers.
 - **Windows and macOS installers, AppImage.** Configured in CI, not built. The .rpm was built but not installed. No installer is signed, so Windows and macOS will show a warning.

@@ -1,5 +1,5 @@
 "use client";
-import { Activity, Blocks, Bot, ChartNoAxesColumn, Cpu, House, Library, LogOut, Menu, MessageSquareText, Settings, X } from "lucide-react";
+import { Activity, Blocks, Bot, ChartNoAxesColumn, Cpu, Library, LogOut, Menu, MessageSquareText, Settings, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -10,8 +10,8 @@ import type { Page, Task, User } from "@/lib/types";
 import type { Key } from "@/messages/en";
 import { Problem, Spinner, UiProvider, useUi } from "./ui";
 
-const NAV: [string, Key, typeof House][] = [
-  ["/", "nav.home", House], ["/chat", "nav.chat", MessageSquareText], ["/tasks", "nav.tasks", Activity], ["/files", "nav.files", Library], ["/workflows", "nav.workflows", Blocks],
+const NAV: [string, Key, typeof Bot][] = [
+  ["/chat", "nav.chat", MessageSquareText], ["/tasks", "nav.tasks", Activity], ["/files", "nav.files", Library], ["/workflows", "nav.workflows", Blocks],
   ["/agents", "nav.agents", Bot], ["/models", "nav.models", Cpu], ["/usage", "nav.usage", ChartNoAxesColumn], ["/settings", "nav.settings", Settings]];
 const PARENT: Record<string, string> = { "/task": "/tasks", "/file": "/files", "/workflow": "/workflows" };
 
@@ -27,14 +27,12 @@ export function applyTheme(theme: string | undefined) {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
 }
 
-export function Logo() {
-  // Three strands that cross: chat, tools and agents joined in one run.
-  return (
-    <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden fill="none" strokeWidth="3.2" strokeLinecap="round">
-      <path d="M4 6c8 0 12 16 20 16" stroke="var(--accent)" /><path d="M4 22C12 22 16 6 24 6" stroke="var(--run)" /><path d="M4 14h5M19 14h5" stroke="var(--lane-vision)" />
-    </svg>
-  );
+/** Four curves that meet on one line: separate agents, one result. */
+export const MARK = "M20 4v32M20 20C20 11 13 6 5 6M20 20c0-9 7-14 15-14M20 20c0 9-7 14-15 14M20 20c0 9 7 14 15 14";
+export function Logo({ size = 30 }: { size?: number }) {
+  return <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden fill="none" stroke="currentColor" strokeWidth={size > 40 ? 0.9 : 1.5} strokeLinecap="round"><path d={MARK} /></svg>;
 }
+export const Wordmark = ({ className = "text-[1.75rem]" }: { className?: string }) => <span className={`font-serif leading-none tracking-[0.02em] ${className}`}>HYB AI</span>;
 
 function TaskWatcher() {
   const { t } = useI18n();
@@ -56,23 +54,25 @@ function TaskWatcher() {
   return null;
 }
 
-function Nav({ onGo }: { onGo?: () => void }) {
+/** rail: icons with a label on hover and focus. Otherwise a list with text, for the phone menu. */
+function Nav({ onGo, rail }: { onGo?: () => void; rail?: boolean }) {
   const { t } = useI18n();
   const path = usePathname();
   const here = PARENT[path] ?? path;
   const { data } = useApi<Page<Task>>("/tasks?limit=20", { refreshInterval: 5000 });
   const active = data?.items.filter((x) => x.status === "queued" || x.status === "running").length ?? 0;
   return (
-    <ul className="flex flex-col gap-0.5">
+    <ul className={`flex flex-col gap-1 ${rail ? "items-center" : ""}`}>
       {NAV.map(([href, key, Icon]) => (
-        <li key={href}><Link href={href} onClick={onGo} aria-current={here === href ? "page" : undefined}
-          className="flex min-h-10 items-center gap-3 rounded-md px-3 text-[15px] text-soft hover:bg-tint hover:text-ink aria-[current=page]:bg-tint aria-[current=page]:font-semibold aria-[current=page]:text-ink">
-          <Icon size={18} aria-hidden />{t(key)}
-          {href === "/tasks" && active > 0 && <span className="ms-auto rounded bg-run-bg px-1.5 text-[13px] font-semibold text-run">{active}</span>}
-        </Link></li>))}
+        <li key={href} className="group relative"><Link href={href} onClick={onGo} aria-label={rail ? t(key) : undefined} aria-current={here === href ? "page" : undefined}
+          className={`flex items-center rounded-xl text-soft transition-colors hover:text-ink aria-[current=page]:bg-tint aria-[current=page]:text-ink ${rail ? "size-11 justify-center" : "min-h-11 gap-3.5 px-3"}`}>
+          <Icon size={20} strokeWidth={1.5} aria-hidden />{!rail && t(key)}
+          {href === "/tasks" && active > 0 && (rail ? <span className="absolute end-2 top-2 size-2 rounded-full bg-run" /> : <span className="ms-auto text-sm text-run">{active}</span>)}
+        </Link>{rail && <Tip>{t(key)}</Tip>}</li>))}
     </ul>
   );
 }
+const Tip = ({ children }: { children: ReactNode }) => <span aria-hidden className="pointer-events-none absolute start-full top-1/2 z-40 ms-2 -translate-y-1/2 whitespace-nowrap rounded-lg bg-ink px-2.5 py-1 text-[13px] text-ground opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">{children}</span>;
 
 function Frame({ children }: { children: ReactNode }) {
   const { t, setLang, lang } = useI18n();
@@ -97,12 +97,7 @@ function Frame({ children }: { children: ReactNode }) {
   if (!user || signedOut) return <main className="p-6"><Spinner /></main>;
   // A full page load drops every cached answer of this account.
   const signOut = async () => { await api("POST", "/auth/logout").catch(() => {}); window.location.assign("/login"); };
-  const account = (
-    <div className="mt-auto flex items-center gap-2 border-t border-line pt-3">
-      <span className="min-w-0 flex-1 truncate ps-3 text-sm" title={user.email}>{user.name || user.email}</span>
-      <button type="button" onClick={signOut} aria-label={t("auth.signOut")} title={t("auth.signOut")} className="grid size-9 place-items-center rounded-md text-soft hover:bg-tint hover:text-ink"><LogOut size={17} /></button>
-    </div>
-  );
+  const name = user.name || user.email;
   return (
     <UserCtx.Provider value={{ user, refresh: () => refresh() }}>
       <TaskWatcher />
@@ -110,10 +105,15 @@ function Frame({ children }: { children: ReactNode }) {
       <div className="flex min-h-dvh flex-col lg:flex-row">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-ground px-3 lg:hidden">
           <button type="button" className="grid size-10 place-items-center rounded-md hover:bg-tint" aria-label={t("app.menu")} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X size={20} /> : <Menu size={20} />}</button>
-          <Logo /><span className="font-bold tracking-tight">HYB AI</span>
+          <Link href="/" className="flex items-center gap-2.5" aria-label="HYB AI"><Logo size={24} /><Wordmark className="text-xl" /></Link>
         </header>
-        {menu && <nav aria-label={t("app.menu")} className="fixed inset-x-0 bottom-0 top-14 z-20 flex flex-col overflow-y-auto bg-ground p-3 lg:hidden"><Nav onGo={() => setMenu(false)} />{account}</nav>}
-        <nav aria-label={t("app.menu")} className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col p-3 lg:flex"><Link href="/" className="mb-5 mt-1 flex items-center gap-2.5 px-2.5 text-lg font-bold tracking-tight"><Logo />HYB AI</Link><Nav />{account}</nav>
+        {menu && <nav aria-label={t("app.menu")} className="fixed inset-x-0 bottom-0 top-14 z-20 flex flex-col overflow-y-auto bg-ground p-3 lg:hidden"><Nav onGo={() => setMenu(false)} />
+          <button type="button" onClick={signOut} className="mt-auto flex min-h-11 items-center gap-3.5 rounded-xl px-3 text-soft"><LogOut size={20} strokeWidth={1.5} aria-hidden />{t("auth.signOut")}</button></nav>}
+        <nav aria-label={t("app.menu")} className="sticky top-0 z-20 hidden h-dvh w-19 shrink-0 flex-col items-center border-e border-line bg-side py-5 lg:flex">
+          <Link href="/" aria-label={t("nav.home")} className="mb-7 rounded-lg"><Logo /></Link><Nav rail />
+          <div className="group relative mt-auto"><button type="button" onClick={signOut} aria-label={t("auth.signOut")} className="grid size-11 place-items-center rounded-xl text-soft hover:text-ink"><LogOut size={19} strokeWidth={1.5} /></button><Tip>{t("auth.signOut")}</Tip></div>
+          <div className="group relative mt-2"><Link href="/settings" aria-label={name} className="grid size-9 place-items-center rounded-full border border-line text-sm text-soft hover:text-ink">{[...name][0]?.toLocaleUpperCase(lang)}</Link><Tip>{name}</Tip></div>
+        </nav>
         <main id="main" tabIndex={-1} className="min-w-0 flex-1 outline-none">{children}</main>
       </div>
     </UserCtx.Provider>
@@ -123,4 +123,4 @@ function Frame({ children }: { children: ReactNode }) {
 export function Shell({ children }: { children: ReactNode }) {
   return <SWRConfig value={{ revalidateOnFocus: true }}><I18nProvider><UiProvider><Frame>{children}</Frame></UiProvider></I18nProvider></SWRConfig>;
 }
-export const Content = ({ children, wide }: { children: ReactNode; wide?: boolean }) => <div className={`mx-auto w-full px-4 py-6 sm:px-7 lg:py-9 ${wide ? "max-w-6xl" : "max-w-5xl"}`}>{children}</div>;
+export const Content = ({ children, wide, narrow }: { children: ReactNode; wide?: boolean; narrow?: boolean }) => <div className={`mx-auto w-full px-4 py-6 sm:px-7 lg:py-9 ${narrow ? "max-w-3xl" : wide ? "max-w-6xl" : "max-w-5xl"}`}>{children}</div>;

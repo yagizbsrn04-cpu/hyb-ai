@@ -6,6 +6,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type Keybo
 import { useSWRConfig } from "swr";
 import { AttachButton, Chips, useUploads } from "@/components/compose";
 import { Rich } from "@/components/rich";
+import { Logo } from "@/components/shell";
 import { Button, CopyButton, Dialog, Empty, Input, Problem, Spinner, Textarea, Toggle, useAction, useUi } from "@/components/ui";
 import { ApiError, api, apiUrl, stream, useApi } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -26,7 +27,7 @@ function Sidebar({ current, onPick }: { current: string | null; onPick: () => vo
   }, [data]);
   return (
     <div className="flex h-full flex-col gap-3 p-3">
-      <Link href="/chat" onClick={onPick} className="flex min-h-10 items-center gap-2 rounded-md bg-accent px-3.5 text-sm font-medium text-accent-ink"><MessageSquarePlus size={17} />{t("chat.new")}</Link>
+      <Link href="/chat" onClick={onPick} className="flex min-h-9 items-center gap-2 rounded-lg border border-line bg-panel px-3.5 text-sm font-medium hover:bg-tint"><MessageSquarePlus size={17} />{t("chat.new")}</Link>
       <input type="search" aria-label={t("chat.search")} placeholder={t("chat.search")} value={q} onChange={(e) => setQ(e.target.value)} className="h-9 rounded-md border border-line bg-panel px-3 text-sm placeholder:text-soft" />
       <div className="min-h-0 flex-1 overflow-y-auto">
         <Problem error={error} />
@@ -86,7 +87,7 @@ function Bubble({ m, files, last, busy, onAgain, onRemember }: { m: Message; fil
   if (m.role === "user") return (
     <li className="ms-auto flex max-w-[85%] flex-col items-end gap-1.5"><span className="sr-only">{t("chat.you")}</span>
       <Chips files={files.filter((f) => m.file_ids.includes(f.id))} busy={[]} />
-      <p className="whitespace-pre-wrap break-words rounded-lg bg-tint px-4 py-2.5">{m.content}</p></li>);
+      <p className="whitespace-pre-wrap break-words rounded-2xl bg-tint px-4 py-2.5">{m.content}</p></li>);
   const n = (m.meta.input_tokens ?? 0) + (m.meta.output_tokens ?? 0);
   return (
     <li><Rich text={m.content} citations={m.citations} />
@@ -117,12 +118,17 @@ function Chat() {
   const uploads = useUploads();
   const [text, setText] = useState(""), [model, setModel] = useState("");
   const [live, setLive] = useState<Live>(null), [pending, setPending] = useState<Message | null>(null), [failure, setFailure] = useState<unknown>(null);
-  const [list, setList] = useState(false), [options, setOptions] = useState(false), [remember, setRemember] = useState<string | null>(null);
+  const [list, setList] = useState<boolean | null>(null), [options, setOptions] = useState(false), [remember, setRemember] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null), end = useRef<HTMLDivElement>(null), stick = useRef(true), started = useRef<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setFailure(null); setLive(null); setPending(null); stick.current = true; return () => abort.current?.abort(); }, [id]);
   useEffect(() => { if (stick.current) end.current?.scrollIntoView({ block: "end" }); }, [conv?.messages.length, live, pending]);
+
+  // Send and Stop share one place. A second click right after sending must not stop the answer.
+  const [canStop, setCanStop] = useState(false);
+  const answering = !!live;
+  useEffect(() => { if (!answering) return setCanStop(false); const x = setTimeout(() => setCanStop(true), 1500); return () => clearTimeout(x); }, [answering]);
 
   const receive = useCallback(async (conversation: string, path: string, body: object) => {
     const control = new AbortController();
@@ -140,9 +146,9 @@ function Chat() {
     if (abort.current === control) { await mutate(); setLive(null); setPending(null); refreshAll((k) => typeof k === "string" && k.startsWith("/conversations?")); }
   }, [mutate, refreshAll]);
 
-  const say = useCallback(async (conversation: string, content: string, files: MiniFile[]) => {
+  const say = useCallback(async (conversation: string, content: string, files: MiniFile[], choice = model) => {
     setPending({ id: "pending", seq: 0, role: "user", content, status: "complete", error: null, file_ids: files.map((f) => f.id), citations: [], meta: {} });
-    await receive(conversation, "messages", { content, file_ids: files.map((f) => f.id), model_id: model || null });
+    await receive(conversation, "messages", { content, file_ids: files.map((f) => f.id), model_id: choice || null });
   }, [receive, model]);
 
   // A message written on the Command Center, or before the conversation existed.
@@ -152,8 +158,9 @@ function Chat() {
     if (!first) return;
     started.current = id;
     sessionStorage.removeItem(`hyb-first-${id}`);
-    const { content, files } = JSON.parse(first);
-    say(id, content, files);
+    const { content, files, model: choice } = JSON.parse(first);
+    if (choice) setModel(choice);
+    say(id, content, files, choice);
   }, [id, conv, say]);
 
   const send = () => {
@@ -162,7 +169,7 @@ function Chat() {
     const files = uploads.files;
     setText(""); uploads.setFiles([]);
     if (id) say(id, content, files);
-    else run("new", async () => { const c = await api<Conversation>("POST", "/conversations", {}); sessionStorage.setItem(`hyb-first-${c.id}`, JSON.stringify({ content, files })); router.push(`/chat?id=${c.id}`); });
+    else run("new", async () => { const c = await api<Conversation>("POST", "/conversations", {}); sessionStorage.setItem(`hyb-first-${c.id}`, JSON.stringify({ content, files, model })); router.push(`/chat?id=${c.id}`); });
   };
   const key = (e: KeyboardEvent) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } };
   const remove = async () => {
@@ -179,11 +186,11 @@ function Chat() {
   const chatModels = models?.filter((m) => m.available && m.capabilities.includes("chat")) ?? [];
   return (
     <div className="flex h-[calc(100dvh-3.5rem)] lg:h-dvh">
-      <aside aria-label={t("chat.list")} className={`${list ? "fixed inset-x-0 bottom-0 top-14 z-10 bg-ground" : "hidden"} border-line lg:static lg:block lg:w-64 lg:shrink-0 lg:border-s`}><Sidebar current={id} onPick={() => setList(false)} /></aside>
-      <section className="flex min-w-0 flex-1 flex-col border-line bg-panel lg:border-s">
-        <div className="flex h-13 shrink-0 items-center gap-1 border-b border-line px-2 sm:px-4">
-          <Button look="quiet" label={t("chat.list")} aria-expanded={list} icon={<PanelLeft size={18} />} onClick={() => setList(!list)} className="lg:!hidden" />
-          <h1 className="min-w-0 flex-1 truncate !text-base">{conv?.title || t("chat.new")}</h1>
+      <aside aria-label={t("chat.list")} className={`${list ? "fixed inset-x-0 bottom-0 top-14 z-10 bg-ground" : list === null ? "hidden lg:block" : "hidden"} border-line lg:static lg:w-68 lg:shrink-0 lg:border-e`}><Sidebar current={id} onPick={() => { if (window.innerWidth < 1024) setList(false); }} /></aside>
+      <section className="flex min-w-0 flex-1 flex-col">
+        <div className="flex h-13 shrink-0 items-center gap-1 px-2 sm:px-4">
+          <Button look="quiet" label={t("chat.list")} aria-expanded={!!list} icon={<PanelLeft size={18} />} onClick={() => setList(list === null ? window.innerWidth < 1024 : !list)} />
+          <h1 className="min-w-0 flex-1 truncate !font-sans !text-[15px] !font-medium !tracking-normal">{conv?.title || t("chat.new")}</h1>
           {!!conv?.collection_ids.length && <span className="flex items-center gap-1 text-sm text-soft" title={t("opt.collections")}><Library size={15} aria-label={t("opt.collections")} />{conv.collection_ids.length}</span>}
           {conv && <>
             <Button look="quiet" label={conv.pinned ? t("chat.unpin") : t("chat.pin")} aria-pressed={conv.pinned} icon={<Pin size={16} fill={conv.pinned ? "currentColor" : "none"} />} onClick={() => run("pin", async () => { await api("PATCH", `/conversations/${id}`, { pinned: !conv.pinned }); mutate(); refreshAll((k) => typeof k === "string" && k.startsWith("/conversations?")); })} />
@@ -193,7 +200,7 @@ function Chat() {
         </div>
         <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto" onScroll={(e) => { const x = e.currentTarget; stick.current = x.scrollHeight - x.scrollTop - x.clientHeight < 80; }}>
           <div className="mx-auto max-w-3xl px-4 py-6">
-            {error ? <Problem error={error} onRetry={() => mutate()} /> : id && !conv ? <Spinner /> : !messages.length && !pending && !live && <Empty>{t("chat.empty")}</Empty>}
+            {error ? <Problem error={error} onRetry={() => mutate()} /> : id && !conv ? <Spinner /> : !messages.length && !pending && !live && <div className="flex flex-col items-center gap-4 pt-[18vh] text-center"><Logo size={46} /><p className="font-serif text-3xl text-soft">{t("chat.empty")}</p></div>}
             <ol className="flex flex-col gap-7">
               {messages.map((m) => <Bubble key={m.id} m={m} files={conv?.files ?? []} last={m.id === lastId} busy={!!live} onAgain={() => receive(id!, "regenerate", { model_id: model || null })} onRemember={setRemember} />)}
               {pending && <Bubble m={pending} files={[]} last={false} busy onAgain={() => {}} onRemember={() => {}} />}
@@ -203,7 +210,7 @@ function Chat() {
             <div ref={end} />
           </div>
         </div>
-        <div className="shrink-0 px-3 pb-3 sm:px-4"><div className="mx-auto max-w-3xl rounded-lg border border-line bg-panel p-2 focus-within:border-accent">
+        <div className="shrink-0 px-3 pb-3 sm:px-4"><div className="mx-auto max-w-3xl rounded-3xl border border-line bg-panel p-3 focus-within:border-soft">
           <Chips files={uploads.files} busy={uploads.busy} onRemove={(x) => uploads.setFiles(uploads.files.filter((f) => f.id !== x))} />
           <textarea aria-label={t("chat.placeholder")} placeholder={t("chat.placeholder")} rows={Math.min(8, Math.max(2, text.split("\n").length))} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={key} className="w-full resize-none bg-transparent px-2 py-1.5 outline-none placeholder:text-soft" />
           <div className="flex items-center gap-1.5">
@@ -211,7 +218,7 @@ function Chat() {
             <select aria-label={t("chat.model")} value={model} onChange={(e) => setModel(e.target.value)} className="h-9 min-w-0 max-w-44 truncate rounded-md bg-transparent px-2 text-sm text-soft hover:bg-tint"><option value="">{t("chat.modelAuto")}</option>{chatModels.map((m) => <option key={m.id} value={m.id}>{m.label || m.model}</option>)}</select>
             <span className="ms-auto flex gap-1.5">
               {tools && <Button look="quiet" label={t("chat.toTask")} icon={<ListTree size={17} />} disabled={text.trim().length < 3 || !!uploads.busy.length || !!live} busy={busy === "task"} onClick={asTask} />}
-              {live ? <Button look="primary" label={t("chat.stop")} icon={<Square size={14} fill="currentColor" />} onClick={() => abort.current?.abort()} /> : <Button look="primary" label={t("chat.send")} icon={<ArrowUp size={18} />} busy={busy === "new"} disabled={!text.trim() || !!uploads.busy.length} onClick={send} />}
+              {live ? <Button look="primary" label={t("chat.stop")} icon={<Square size={14} fill="currentColor" />} disabled={!canStop} onClick={() => abort.current?.abort()} /> : <Button look="primary" label={t("chat.send")} icon={<ArrowUp size={18} />} busy={busy === "new"} disabled={!text.trim() || !!uploads.busy.length} onClick={send} />}
             </span>
           </div></div></div>
       </section>

@@ -8,6 +8,7 @@ import { Content } from "@/components/shell";
 import { laneColor } from "@/components/timeline";
 import { Button, Dialog, Empty, Input, PageHead, Panel, Problem, Select, Spinner, Status, Textarea, Toggle, useAction, useUi } from "@/components/ui";
 import { api, useApi } from "@/lib/api";
+import { useAgents, useTools } from "@/lib/catalog";
 import { useI18n } from "@/lib/i18n";
 import type { Agent, Graph, Node, Page as Paged, Task, Tool, Workflow } from "@/lib/types";
 import type { Key } from "@/messages/en";
@@ -43,7 +44,7 @@ function NodeEditor({ node, graph, index, agents, tools, onChange, onMove, onRem
   const set = (p: Partial<Node>) => onChange({ ...node, ...p });
   const okId = /^[a-z][a-z0-9_]{0,30}$/.test(id) && id !== "input" && !graph.nodes.some((n, i) => i !== index && n.id === id);
   return (
-    <li className="rounded-lg border border-line bg-panel" style={{ borderInlineStart: `5px solid ${laneColor(agent?.base ?? null)}` }}>
+    <li className="rounded-2xl border border-line bg-panel" style={{ borderInlineStart: `5px solid ${laneColor(agent?.base ?? null)}` }}>
       <div className="flex flex-col gap-4 p-4">
         <div className="flex flex-wrap items-center gap-2"><h3 className="min-w-0 flex-1 truncate">{t(`wf.type.${node.type}`)}: {node.title}</h3>
           <Button look="quiet" label={t("wf.up", { name: node.title })} icon={<ArrowUp size={16} />} disabled={index === 0} onClick={() => onMove(-1)} /><Button look="quiet" label={t("wf.down", { name: node.title })} icon={<ArrowDown size={16} />} disabled={index === graph.nodes.length - 1} onClick={() => onMove(1)} /><Button look="quiet" label={`${t("act.remove")}: ${node.title}`} icon={<Trash2 size={16} />} onClick={onRemove} /></div>
@@ -81,8 +82,8 @@ function Editor({ w }: { w: Workflow | null }) {
   const router = useRouter();
   const { confirm, toast } = useUi();
   const { busy, run } = useAction();
-  const { data: agents } = useApi<Agent[]>("/agents");
-  const { data: tools } = useApi<Tool[]>("/tools");
+  const { data: agents } = useAgents();
+  const { data: tools } = useTools();
   const { data: runs } = useApi<Paged<Task>>(w ? `/tasks?workflow_id=${w.id}&limit=10` : null);
   const [name, setName] = useState(w?.name ?? ""), [description, setDescription] = useState(w?.description ?? ""), [graph, setGraph] = useState<Graph>(w?.graph ?? { inputs: [], nodes: [] });
   const [saved, setSaved] = useState(w), [running, setRunning] = useState(false);

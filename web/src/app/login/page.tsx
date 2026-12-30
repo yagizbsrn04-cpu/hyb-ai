@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { useSWRConfig } from "swr";
-import { applyTheme, Logo } from "@/components/shell";
+import { applyTheme, Logo, Wordmark } from "@/components/shell";
 import { Button, Input, Problem, Spinner } from "@/components/ui";
 import { api, useApi } from "@/lib/api";
 import { LANGUAGES, useI18n, type Language } from "@/lib/i18n";
@@ -32,7 +32,7 @@ export default function Login() {
   }
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 p-5">
-      <div className="flex items-center gap-3 text-2xl font-bold tracking-tight"><Logo />HYB AI</div>
+      <div className="flex flex-col items-center gap-3 pb-2"><Logo size={56} /><Wordmark className="text-4xl" /></div>
       {down ? <Problem error={down} onRetry={() => again()} /> : !status ? <Spinner /> : (
         <form onSubmit={submit} className="flex flex-col gap-4">
           <div><h1>{status.needs_setup ? t("auth.setupTitle") : register ? t("auth.register") : t("auth.signIn")}</h1>{status.needs_setup && <p className="mt-1 text-soft">{t("auth.setupHelp")}</p>}</div>

@@ -9,13 +9,14 @@ import { Content } from "@/components/shell";
 import { Timeline } from "@/components/timeline";
 import { Button, CopyButton, PageHead, Panel, Problem, Spinner, Status, useAction, useUi } from "@/components/ui";
 import { api, apiUrl, fileUrl, useApi } from "@/lib/api";
+import { useTools } from "@/lib/catalog";
 import { useI18n } from "@/lib/i18n";
-import { isActive, type Step, type TaskFull, type Tool, type TraceEvent } from "@/lib/types";
+import { isActive, type Step, type TaskFull, type TraceEvent } from "@/lib/types";
 import type { Key } from "@/messages/en";
 
 /** Live events while the task runs. The browser reconnects by itself and continues after the last event. */
 function useTrace(id: string, active: boolean, onChange: () => void) {
-  const { data, error } = useApi<TraceEvent[]>(`/tasks/${id}/trace`, { revalidateOnFocus: false });
+  const { data, error, mutate } = useApi<TraceEvent[]>(`/tasks/${id}/trace`, { revalidateOnFocus: false });
   const [extra, setExtra] = useState<TraceEvent[]>([]);
   const after = data?.at(-1)?.id ?? 0;
   const loaded = !!data;
@@ -29,6 +30,8 @@ function useTrace(id: string, active: boolean, onChange: () => void) {
     };
     return () => s.close();
   }, [id, active, loaded, after, onChange]);
+  // Polling can notice the end before the last live events arrive, so the full list is read once more.
+  useEffect(() => { if (!active) mutate(); }, [active, mutate]);
   const all = [...(data ?? [])];
   for (const e of extra) if (!all.some((x) => x.id === e.id)) all.push(e);
   return { events: all, error };
@@ -73,7 +76,7 @@ function View({ id }: { id: string }) {
   const { confirm } = useUi();
   const { busy, run } = useAction();
   const { data: x, error, mutate } = useApi<TaskFull>(`/tasks/${id}`, { refreshInterval: (d) => (d && isActive(d.status) ? 3000 : 0) });
-  const { data: tools } = useApi<Tool[]>("/tools");
+  const { data: tools } = useTools();
   const [picked, setPicked] = useState<string | null>(null);
   const active = !!x && isActive(x.status);
   const [refresh] = useState(() => { let timer: ReturnType<typeof setTimeout> | null = null; return () => { timer ??= setTimeout(() => { timer = null; mutate(); }, 250); }; });
@@ -89,7 +92,7 @@ function View({ id }: { id: string }) {
     <PageHead title={x.title}>
       {active && <Button icon={<Ban size={16} />} busy={busy === "cancel"} disabled={x.cancelling} onClick={() => act("cancel")}>{x.cancelling ? t("task.cancelling") : t("task.cancel")}</Button>}
       {(x.status === "failed" || x.status === "cancelled") && <Button look="primary" icon={<RotateCcw size={16} />} busy={busy === "retry"} onClick={() => act("retry")}>{t("task.retry")}</Button>}
-      {x.result && <a href={apiUrl(`/tasks/${id}/export`)} download className="inline-flex min-h-9 items-center gap-2 rounded-md border border-line bg-panel px-3.5 text-sm font-medium hover:bg-sunk"><Download size={16} />{t("act.export")}</a>}
+      {x.result && <a href={apiUrl(`/tasks/${id}/export`)} download className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-line bg-panel px-3.5 text-sm font-medium hover:bg-sunk"><Download size={16} />{t("act.export")}</a>}
       {!active && <Button label={t("task.delete")} icon={<Trash2 size={16} />} busy={busy === "delete"} onClick={remove} />}
     </PageHead>
     <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-soft"><Status value={x.status} />{active && <span role="status">{t(`phase.${x.phase}` as Key)}</span>}<span>{date(x.created_at, true)}</span>
